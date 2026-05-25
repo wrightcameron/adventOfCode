@@ -40,17 +40,16 @@ impl<V> Eq for Visit<V> {}
 
 /// Problem 1,
 pub fn problem1(input: &str) -> i32 {
-    let mut adjacency_list:HashMap<Vertex<'_>, Vec<(Vertex<'_>, usize)>> = HashMap::new();
+    let _adjacency_list: HashMap<Vertex<'_>, Vec<(Vertex<'_>, usize)>> = HashMap::new();
     //TODO Need to define start first
     for line in input.lines() {
-        let (left, distance ) = line.split_once("=").unwrap();
-        let distance: i32 = distance.trim().parse().unwrap();
+        let (left, distance) = line.split_once("=").unwrap();
+        let _distance: i32 = distance.trim().parse().unwrap();
         let (start, destination) = left.split_once("to").unwrap();
-        let start = start.trim();
-        let destination = destination.trim();
+        let _start = start.trim();
+        let _destination = destination.trim();
 
-        let vertex = Vertex::new("start");
-
+        let _vertex = Vertex::new("start");
     }
     // let distances = dijkstra(s, &adjacency_list);
     // for (v, d) in &distances {
@@ -60,11 +59,14 @@ pub fn problem1(input: &str) -> i32 {
 }
 
 /// Problem 2,
-pub fn problem2(input: &str) -> i32 {
+pub fn problem2(_input: &str) -> i32 {
     todo!()
 }
 
-fn dijkstra<'a>(start: Vertex<'a>, adjacency_list: &HashMap<Vertex<'a>, Vec<(Vertex<'a>, usize)>>, ) -> HashMap<Vertex<'a>, usize> {
+fn dijkstra<'a>(
+    start: Vertex<'a>,
+    adjacency_list: &HashMap<Vertex<'a>, Vec<(Vertex<'a>, usize)>>,
+) -> HashMap<Vertex<'a>, usize> {
     let mut distances = HashMap::new();
     let mut visited = HashSet::new();
     let mut to_visit = BinaryHeap::new();
@@ -85,8 +87,8 @@ fn dijkstra<'a>(start: Vertex<'a>, adjacency_list: &HashMap<Vertex<'a>, Vec<(Ver
             for (neighbor, cost) in neighbors {
                 let new_distance = distance + cost;
                 let is_shorter = distances
-                    .get(&neighbor)
-                    .map_or(true, |&current| new_distance < current);
+                    .get(neighbor)
+                    .is_none_or(|&current| new_distance < current);
 
                 if is_shorter {
                     distances.insert(*neighbor, new_distance);
@@ -103,26 +105,28 @@ fn dijkstra<'a>(start: Vertex<'a>, adjacency_list: &HashMap<Vertex<'a>, Vec<(Ver
 }
 
 // Breath First Search
-fn bfs<'a>(start: Vertex<'a>, adjacency_list: &HashMap<Vertex<'a>, Vec<(Vertex<'a>, usize)>>) -> HashMap<Vertex<'a>, usize> {
+fn bfs<'a>(
+    start: Vertex<'a>,
+    adjacency_list: &HashMap<Vertex<'a>, Vec<(Vertex<'a>, usize)>>,
+) -> HashMap<Vertex<'a>, usize> {
     let mut queue = Vec::new();
     // This should be a vec or a datastructure in constant time
     let mut visited: HashMap<Vertex<'a>, bool> = HashMap::new();
-    
+
     visited.insert(start, true);
     queue.push(start);
-    
-    while ! queue.is_empty() {
-        //TODO could also incorperate this into while condition above with some
-        let curr = queue.pop().expect("Shouldn't be empty.");
-        println!("{:?}",curr);
 
-        for (vertex, cost) in adjacency_list.get(&curr).unwrap() {
+    while let Some(curr) = queue.pop() {
+        //TODO could also incorperate this into while condition above with some
+
+        println!("{:?}", curr);
+
+        for (vertex, _cost) in adjacency_list.get(&curr).unwrap() {
             if !visited.contains_key(vertex) {
                 visited.insert(*vertex, true);
                 queue.push(*vertex);
             }
         }
-
     }
     todo!()
 }
@@ -130,29 +134,8 @@ fn bfs<'a>(start: Vertex<'a>, adjacency_list: &HashMap<Vertex<'a>, Vec<(Vertex<'
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde::Deserialize;
-    use serde_json;
+    use common::get_solution;
     use std::fs;
-
-    #[derive(Deserialize, Debug)]
-    struct Solution {
-        id: String,
-        first: i64,
-        second: i64,
-    }
-
-    fn get_solution(day: String, problem: i8) -> i64 {
-        let json_string =
-            fs::read_to_string("data/solutions.json").expect("JSON file doesn't exist!");
-        let json: Vec<Solution> =
-            serde_json::from_str(&json_string).expect("JSON was not well-formatted");
-        let solution = json.iter().find(|x| x.id == day).unwrap();
-        return if problem == 1 {
-            solution.first
-        } else {
-            solution.second
-        };
-    }
 
     //Arrange
     //Act
@@ -229,7 +212,7 @@ mod tests {
         assert_eq!(distances.get(&dublin), Some(&0));
         assert_eq!(distances.get(&belfast), Some(&5));
     }
-    
+
     #[test]
     fn test_problem1() {
         // Sample
@@ -253,5 +236,4 @@ mod tests {
         let expected = get_solution("day06".to_string(), 2);
         assert_eq!(problem2(&input) as i64, expected);
     }
-
 }

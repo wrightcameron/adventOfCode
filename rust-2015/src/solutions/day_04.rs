@@ -1,15 +1,27 @@
-use md5;
+use md5::{Digest, Md5};
+
+fn leading_five_hash(input: &str) -> bool {
+    let mut hasher = Md5::new();
+    hasher.update(input.as_bytes());
+    let hash = hasher.finalize();
+    // Hex is 4 bits, u8 is a byte, which is 2 Hex
+    // So we compare the first 3 bytes to compare the first 6 hex
+    hash[0] == 0 && hash[1] == 0 && hash[2] <= 16
+}
+
+fn leading_six_hash(input: &str) -> bool {
+    let mut hasher = Md5::new();
+    hasher.update(input.as_bytes());
+    let hash = hasher.finalize();
+    hash[0] == 0 && hash[1] == 0 && hash[2] == 0
+}
 
 /// Problem 1,
 pub fn problem1(input: &str) -> i32 {
     let mut index = 0;
     loop {
-        let msg = format!("{input}{index}");
-        let digest = md5::compute(msg.as_bytes());
-        let str_digest = format!("{:x}", digest);
-        let slice = &str_digest[0..5];
-        let all_zeros = slice.chars().all(| c | c == '0');
-        if all_zeros {
+        let msg = format!("{}{}", input.trim(), index);
+        if leading_five_hash(&msg) {
             break;
         } else {
             index += 1;
@@ -22,12 +34,8 @@ pub fn problem1(input: &str) -> i32 {
 pub fn problem2(input: &str) -> i32 {
     let mut index = 0;
     loop {
-        let msg = format!("{input}{index}");
-        let digest = md5::compute(msg.as_bytes());
-        let str_digest = format!("{:x}", digest);
-        let slice = &str_digest[0..6];
-        let all_zeros = slice.chars().all(| c | c == '0');
-        if all_zeros {
+        let msg = format!("{}{}", input.trim(), index);
+        if leading_six_hash(&msg) {
             break;
         } else {
             index += 1;
@@ -39,8 +47,8 @@ pub fn problem2(input: &str) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use common::get_solution;
     use std::fs;
-    use crate::test_utils::get_solution;
 
     #[test]
     fn test_problem1() {
@@ -64,5 +72,4 @@ mod tests {
         let expected = get_solution("day04".to_string(), 2);
         assert_eq!(problem2(&input) as i64, expected);
     }
-
 }

@@ -2,35 +2,38 @@ use regex::Regex;
 
 /// Problem 1,
 pub fn problem1(input: &str) -> i32 {
-    input.lines().map(| line | {
-        let line = line.trim();
-        let escaped_string = strip_escape_tokens(line);
-        let literal_count = line.len() as i32;
-        let memory_count = escaped_string.len() as i32;
-        literal_count - memory_count
-    }).sum()
+    input
+        .lines()
+        .map(|line| {
+            let line = line.trim();
+            let escaped_string = strip_escape_tokens(line);
+            let literal_count = line.len() as i32;
+            let memory_count = escaped_string.len() as i32;
+            literal_count - memory_count
+        })
+        .sum()
 }
 
 fn strip_escape_tokens(raw_string: &str) -> String {
     let re = Regex::new(r#"\\x[0-9a-f]{2}|\\"|\\\\"#).unwrap();
-    let mut string = re.replace_all(&raw_string, "x").to_string();
-    string.pop();      // remove last
-    if string.len() > 0 {
-        string.remove(0);  // remove first
+    let mut string = re.replace_all(raw_string, "x").to_string();
+    string.pop(); // remove last
+    if !string.is_empty() {
+        string.remove(0); // remove first
     }
     string
 }
 
 /// Problem 2,
-pub fn problem2(input: &str) -> i32 {
+pub fn problem2(_input: &str) -> i32 {
     todo!()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use common::get_solution;
     use std::fs;
-    use crate::test_utils::get_solution;
 
     #[test]
     fn test_string_literal_char_count() {
@@ -97,5 +100,4 @@ mod tests {
         let expected = get_solution("day06".to_string(), 2);
         assert_eq!(problem2(&input) as i64, expected);
     }
-
 }

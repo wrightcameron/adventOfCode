@@ -2,39 +2,50 @@ use std::cmp;
 
 /// Problem 1,
 pub fn problem1(input: &str) -> i32 {
-    input.lines().map(| line | {
-        let res = line.trim().split('x').collect::<Vec<&str>>();
-        assert_eq!(res.len(), 3);
-        let length = res[0].parse().unwrap();
-        let width = res[1].parse().unwrap();
-        let height = res[2].parse().unwrap();
-        calc_surface_area(length, width, height) + min_area(length, width, height)
-    }).sum()
+    input
+        .lines()
+        .map(|line| {
+            let res = line.trim().split('x').collect::<Vec<&str>>();
+            assert_eq!(res.len(), 3, "String not in correct format LenxWidxHight");
+            let length = res[0].parse().unwrap();
+            let width = res[1].parse().unwrap();
+            let height = res[2].parse().unwrap();
+            calc_surface_area(length, width, height) + min_area(length, width, height)
+        })
+        .sum()
 }
 
-fn calc_surface_area(length: i32, width: i32, height: i32) -> i32{
+fn calc_surface_area(length: i32, width: i32, height: i32) -> i32 {
     (2 * length * width) + (2 * width * height) + (2 * height * length)
 }
 
-fn min_area(length: i32, width: i32, height: i32) -> i32{
-    cmp::min( cmp::min( length * width, length * height ), width * height )
+fn min_area(length: i32, width: i32, height: i32) -> i32 {
+    cmp::min(cmp::min(length * width, length * height), width * height)
 }
 
 /// Problem 2,
 pub fn problem2(input: &str) -> i32 {
-    input.lines().map(| line | {
-        let mut res = line.trim().split('x').map(| x | x.parse::<i32>().unwrap() ).collect::<Vec<i32>>();
-        assert_eq!(res.len(), 3);
-        res.sort();
-        let length = res[0];
-        let width = res[1];
-        let height = res[2];
-        feet_of_ribbion(length, width, height)
-    }).sum()
+    input
+        .lines()
+        .map(|line| {
+            // Parse the numbers in the map, instead of outside
+            let mut res = line
+                .trim()
+                .split('x')
+                .map(|x| x.parse::<i32>().unwrap())
+                .collect::<Vec<i32>>();
+            assert_eq!(res.len(), 3, "String not in correct format LenxWidxHight");
+            res.sort();
+            let length = res[0];
+            let width = res[1];
+            let height = res[2];
+            feet_of_ribbion(length, width, height)
+        })
+        .sum()
 }
 
 fn feet_of_ribbion(length: i32, width: i32, height: i32) -> i32 {
-    let smallest_perimeter = ( 2 * length) + ( 2 * width);
+    let smallest_perimeter = (2 * length) + (2 * width);
     let volume = length * width * height;
     smallest_perimeter + volume
 }
@@ -42,8 +53,8 @@ fn feet_of_ribbion(length: i32, width: i32, height: i32) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use common::get_solution;
     use std::fs;
-    use crate::test_utils::get_solution;
 
     #[test]
     fn test_problem1() {
@@ -74,5 +85,4 @@ mod tests {
         let expected = get_solution("day02".to_string(), 2);
         assert_eq!(problem2(&input) as i64, expected);
     }
-
 }

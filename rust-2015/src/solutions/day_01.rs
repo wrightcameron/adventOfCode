@@ -1,8 +1,7 @@
-
 /// Problem 1,
 pub fn problem1(input: &str) -> i32 {
-    let asc = input.chars().filter(| c | *c == '(').count() as i32;
-    let desc = input.chars().filter(| c | *c == ')').count() as i32;
+    let asc = input.chars().filter(|c| *c == '(').count() as i32;
+    let desc = input.chars().filter(|c| *c == ')').count() as i32;
     asc - desc
 }
 
@@ -10,6 +9,7 @@ pub fn problem1(input: &str) -> i32 {
 pub fn problem2(input: &str) -> i32 {
     let mut curr_floor = 0;
     let mut basement_position = 0;
+    // Need to keep track of pos with enumerate
     for (i, el) in input.chars().enumerate() {
         if curr_floor == 0 && el == ')' {
             basement_position = i as i32 + 1;
@@ -29,8 +29,8 @@ pub fn problem2(input: &str) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use common::get_solution;
     use std::fs;
-    use crate::test_utils::get_solution;
 
     //Arrange
     //Act
@@ -76,7 +76,7 @@ mod tests {
     #[test]
     fn test_problem2() {
         // Sample
-        
+
         // Position 1
         let input = ")";
         let expected = 1;
@@ -90,5 +90,4 @@ mod tests {
         let expected = get_solution("day01".to_string(), 2);
         assert_eq!(problem2(&input) as i64, expected);
     }
-
 }
